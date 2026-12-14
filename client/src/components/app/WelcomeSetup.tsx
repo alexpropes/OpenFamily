@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, Check, Home, Monitor, Moon, Plus, Smartphone, Sun, Trash2, UserPlus } from 'lucide-react';
 import { Button, DatePicker, Input, Select } from '../ui';
-import { LanguageSwitcher } from '../ui/LanguageSwitcher';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { api } from '../../lib/api';
@@ -153,10 +152,6 @@ const WelcomeSetup: React.FC = () => {
                             <div>
                                 <h2 id="setup-title" className="font-serif text-h1 text-foreground">{t('setup:welcome.title', { name: (user?.name || '').trim().split(/\s+/)[0] })}</h2>
                                 <p className="mt-2 text-body text-muted-foreground">{t('setup:welcome.text')}</p>
-                            </div>
-                            <div>
-                                <p className="mb-1.5 text-caption font-medium text-foreground">{t('setup:welcome.language')}</p>
-                                <LanguageSwitcher />
                             </div>
                             <div role="radiogroup" aria-label={t('settings:appearance.theme')}>
                                 <p className="mb-1.5 text-caption font-medium text-foreground">{t('settings:appearance.theme')}</p>

@@ -10,7 +10,7 @@ import { getAuthConfig } from './config/authConfig';
 
 export { broadcast };
 
-const PORT = process.env.SERVER_PORT || 3001;
+const PORT = process.env.PORT || process.env.SERVER_PORT || 3001;
 
 // Create HTTP server
 const server = http.createServer(app);

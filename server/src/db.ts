@@ -16,10 +16,10 @@ types.setTypeParser(1082, (val: string) => val);
 // UTC ISO string in JSON, shifting appointment times by the server's UTC offset.
 types.setTypeParser(1114, (val: string) => val.replace(' ', 'T').replace(/\.\d+$/, ''));
 
-if (!process.env.POSTGRES_PASSWORD) {
+if (!process.env.DATABASE_URL && !process.env.POSTGRES_PASSWORD) {
     if (process.env.NODE_ENV === 'production') {
         logger.error('db.missing_password', {
-            message: 'POSTGRES_PASSWORD is not set. Refusing to start in production with the default password. Set it in your .env file.',
+            message: 'DATABASE_URL or POSTGRES_PASSWORD is not set. Refusing to start in production with the default password.',
         });
         process.exit(1);
     }
@@ -28,16 +28,24 @@ if (!process.env.POSTGRES_PASSWORD) {
     });
 }
 
-const pool = new Pool({
-    host: process.env.POSTGRES_HOST || 'localhost',
-    port: parseInt(process.env.POSTGRES_PORT || '5432'),
-    database: process.env.POSTGRES_DB || 'openfamily',
-    user: process.env.POSTGRES_USER || 'openfamily',
-    password: process.env.POSTGRES_PASSWORD || 'changeme',
-    max: 20,
-    idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 2000,
-});
+const pool = process.env.DATABASE_URL
+    ? new Pool({
+        connectionString: process.env.DATABASE_URL,
+        ssl: process.env.DATABASE_SSL === 'false' ? false : { rejectUnauthorized: false },
+        max: 10,
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 10000,
+    })
+    : new Pool({
+        host: process.env.POSTGRES_HOST || 'localhost',
+        port: parseInt(process.env.POSTGRES_PORT || '5432'),
+        database: process.env.POSTGRES_DB || 'openfamily',
+        user: process.env.POSTGRES_USER || 'openfamily',
+        password: process.env.POSTGRES_PASSWORD || 'changeme',
+        max: 20,
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 2000,
+    });
 
 pool.on('error', (err) => {
     logger.error('db.pool_error', {

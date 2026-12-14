@@ -143,8 +143,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 if (response.success && response.data?.user) {
                     setUser(response.data.user);
                     localStorage.setItem('user', JSON.stringify(response.data.user));
-                    // Once per session load: reconcile UI language with the account.
-                    applyServerLanguage(response.data.user.language);
                     applyRegionalPreferences(response.data.user.week_start_day);
                 } else {
                     clearSession();

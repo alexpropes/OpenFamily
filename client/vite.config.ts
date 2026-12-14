@@ -53,6 +53,10 @@ export default defineConfig(({ mode }) => {
         },
         server: {
             port: 5173,
+            watch: {
+                usePolling: true,
+                interval: 500,
+            },
             proxy: {
                 '/api': {
                     target: process.env.VITE_API_URL || 'http://localhost:3001',

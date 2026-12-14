@@ -157,8 +157,54 @@ router.post('/register', async (req, res) => {
 
 class InviteNoLongerValidError extends Error {}
 
-// Login
+// Login (supports single-household mode via HOUSEHOLD_PASSWORD)
 router.post('/login', async (req, res) => {
+    const householdPassword = process.env.HOUSEHOLD_PASSWORD;
+    const householdUsername = (process.env.HOUSEHOLD_USERNAME || 'Family').trim().toLowerCase();
+
+    if (householdPassword) {
+        try {
+            const { email, username, password } = req.body ?? {};
+            const providedUser = String(username ?? email ?? '').trim().toLowerCase();
+            const providedPass = typeof password === 'string' ? password : '';
+
+            const userMatches = providedUser === householdUsername || providedUser === 'family@local';
+            const expectedBuf = Buffer.from(householdPassword, 'utf8');
+            const providedBuf = Buffer.from(providedPass, 'utf8');
+            const passMatches = expectedBuf.length === providedBuf.length && crypto.timingSafeEqual(expectedBuf, providedBuf);
+
+            if (!userMatches || !passMatches) {
+                return res.status(401).json({ success: false, error: 'Invalid username or password' });
+            }
+
+            const existing = await query(
+                'SELECT id FROM users WHERE family_owner_id IS NULL ORDER BY created_at ASC LIMIT 1'
+            );
+            let userId: string;
+            if (existing.rows.length > 0) {
+                userId = existing.rows[0].id as string;
+            } else {
+                const password_hash = await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10);
+                const created = await query(
+                    `INSERT INTO users (email, password_hash, name, role, language, currency, timezone)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7)
+                     RETURNING id`,
+                    ['family@local', password_hash, process.env.HOUSEHOLD_USERNAME || 'Family', 'parent', 'en', 'USD', process.env.TZ || 'America/New_York']
+                );
+                userId = created.rows[0].id as string;
+            }
+
+            const payload = await buildAuthPayload(query, userId);
+            if (!payload) {
+                return res.status(401).json({ success: false, error: 'Invalid credentials' });
+            }
+            return res.json({ success: true, data: payload });
+        } catch (error) {
+            console.error('Household login error:', error);
+            return res.status(500).json({ success: false, error: 'Internal server error' });
+        }
+    }
+
     if (!getAuthConfig().passwordLogin) {
         return res.status(403).json({ success: false, error: 'Password sign-in is disabled' });
     }

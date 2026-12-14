@@ -50,7 +50,7 @@ export const Select: React.FC<SelectProps> = ({
                     Capped to the room left on screen and to 20rem, the
                     viewport scrolls with the wheel, touch and the arrows. */}
                 <SelectPrimitive.Content
-                    className="z-50 max-h-[min(20rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-card border border-border bg-popover shadow-surface-hover animate-fade-in"
+                    className="z-[100] max-h-[min(20rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-card border border-border bg-popover shadow-surface-hover animate-fade-in"
                     position="popper"
                     sideOffset={6}
                     collisionPadding={8}
